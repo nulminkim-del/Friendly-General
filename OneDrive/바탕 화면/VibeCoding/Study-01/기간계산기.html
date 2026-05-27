@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>기간계산기</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      background: #eef2f7;
+      color: #1e2a3a;
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    .wrapper { max-width: 700px; margin: 0 auto; }
+
+    header { text-align: center; margin-bottom: 28px; }
+    header h1 { font-size: 1.9rem; font-weight: 800; color: #1a3a6b; letter-spacing: -0.5px; }
+    header p  { margin-top: 6px; font-size: 0.88rem; color: #6b7a90; }
+
+    /* ── 탭 ── */
+    .tabs {
+      display: flex;
+      background: #fff;
+      border-radius: 14px 14px 0 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+      overflow: hidden;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 14px 6px;
+      border: none;
+      background: transparent;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #8a95a3;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all .2s;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+    .tab-btn.active {
+      color: #1d5dbf;
+      border-bottom-color: #1d5dbf;
+      background: #f0f6ff;
+    }
+    .tab-btn:hover:not(.active) { background: #f7f9fb; color: #4a5568; }
+
+    /* ── 카드 ── */
+    .card {
+      background: #fff;
+      border-radius: 0 0 14px 14px;
+      padding: 28px 28px 32px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.09);
+    }
+
+    /* ── 폼 ── */
+    .form-group { margin-bottom: 22px; }
+    .form-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+    .form-label .note {
+      font-weight: 400;
+      font-size: 0.78rem;
+      color: #9ca3af;
+      margin-left: 6px;
+    }
+    input[type="date"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.8px solid #d1d9e6;
+      border-radius: 9px;
+      font-size: 0.97rem;
+      color: #1e2a3a;
+      background: #fcfdff;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    input:focus, select:focus {
+      border-color: #4a90d9;
+      box-shadow: 0 0 0 3px rgba(74,144,217,.15);
+    }
+    .row-2 { display: flex; gap: 12px; }
+    .row-2 > *:first-child { flex: 2; }
+    .row-2 > *:last-child  { flex: 1; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 14px;
+      border: 1.8px solid #d1d9e6;
+      border-radius: 9px;
+      background: #f8faff;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color .2s;
+    }
+    .check-row:hover { border-color: #4a90d9; }
+    .check-row input[type="checkbox"] {
+      width: 17px; height: 17px;
+      accent-color: #1d5dbf;
+      cursor: pointer;
+      flex-shrink: 0;
+      border: none; box-shadow: none;
+    }
+    .check-row label { font-size: 0.88rem; font-weight: 500; cursor: pointer; color: #374151; }
+    .hint { margin-top: 5px; font-size: 0.77rem; color: #9ca3af; }
+
+    /* ── 버튼 ── */
+    .btn-calc {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #1d5dbf 0%, #2d82e0 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: opacity .2s, transform .1s;
+      box-shadow: 0 3px 10px rgba(29,93,191,.3);
+    }
+    .btn-calc:hover  { opacity: .92; }
+    .btn-calc:active { transform: scale(.99); }
+
+    /* ── 결과 ── */
+    .result-box {
+      margin-top: 26px;
+      background: #f0f6ff;
+      border-radius: 12px;
+      border-left: 4px solid #1d5dbf;
+      padding: 20px 22px;
+      display: none;
+    }
+    .result-box.show { display: block; }
+    .result-box h3 { font-size: 1rem; font-weight: 700; color: #1a3a6b; margin-bottom: 14px; }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 9px 0;
+      border-bottom: 1px solid #d8e8f8;
+      gap: 12px;
+    }
+    .result-row:last-of-type { border-bottom: none; }
+    .r-label { font-size: 0.84rem; color: #4a5568; font-weight: 500; flex-shrink: 0; }
+    .r-val   { font-size: 0.94rem; color: #1e2a3a; font-weight: 600; text-align: right; }
+    .r-val.big { font-size: 1.15rem; color: #c0392b; font-weight: 800; }
+    .r-val.muted { color: #9ca3af; text-decoration: line-through; font-size: 0.88rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    .badge-red  { background: #fee2e2; color: #b91c1c; }
+    .badge-ora  { background: #ffedd5; color: #c2410c; }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+
+    .legal-box {
+      margin-top: 14px;
+      background: #fff8f0;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: #78350f;
+      line-height: 1.75;
+    }
+    .legal-box strong { display: block; color: #92400e; font-size: 0.82rem; margin-bottom: 4px; }
+
+    /* ── 구분선 ── */
+    hr { border: none; border-top: 1px solid #e5eaf2; margin: 26px 0; }
+
+    /* ── 요약 박스 ── */
+    .info-panel {
+      background: #f7f9fb;
+      border-radius: 10px;
+      padding: 16px 18px;
+      font-size: 0.8rem;
+      color: #6b7a90;
+      line-height: 1.85;
+    }
+    .info-panel strong { color: #374151; }
+
+    .hidden { display: none; }
+
+    @media (max-width: 480px) {
+      .card { padding: 20px 16px 24px; }
+      header h1 { font-size: 1.5rem; }
+      .tab-btn { font-size: 0.78rem; padding: 12px 4px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <h1>기간계산기</h1>
+    <p>민법 제155조 ~ 제161조, 상법 제410조·제365조에 의한 기간계산</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">기간 만료일 계산</button>
+    <button class="tab-btn"        onclick="switchTab(1)">연령 계산 (만 나이)</button>
+    <button class="tab-btn"        onclick="switchTab(2)">두 날짜 사이 기간</button>
+    <button class="tab-btn"        onclick="switchTab(3)">기간 역산</button>
+    <button class="tab-btn"        onclick="switchTab(4)">감사 임기</button>
+  </div>
+
+  <div class="card">
+
+    <!-- ══════════ 탭 0 : 기간 만료일 ══════════ -->
+    <div id="tab0">
+      <div class="form-group">
+        <label class="form-label">기산점 (기간 시작일)
+          <span class="note">법률행위·사건 발생일</span>
+        </label>
+        <input type="date" id="t0_start" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">기간</label>
+        <div class="row-2">
+          <input type="number" id="t0_num" min="1" value="1" placeholder="기간 수" />
+          <select id="t0_unit">
+            <option value="day">일 (日)</option>
+            <option value="week">주 (週)</option>
+            <option value="month" selected>월 (月)</option>
+            <option value="year">년 (年)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">초일 산입 여부</label>
+        <div class="check-row">
+          <input type="checkbox" id="t0_first" />
+          <label for="t0_first">초일 산입 (기산점 당일부터 기간 계산)</label>
+        </div>
+        <p class="hint">기본값: 초일 불산입 (민법 제157조) — 기산점 다음날부터 기산</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">공휴일·토요일 처리</label>
+        <div class="check-row">
+          <input type="checkbox" id="t0_holiday" checked />
+          <label for="t0_holiday">만료일이 공휴일·토요일이면 다음 평일로 순연 (민법 제161조)</label>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="calcExpiry()">기간 만료일 계산</button>
+      <div class="result-box" id="res0"></div>
+    </div>
+
+    <!-- ══════════ 탭 1 : 연령 계산 ══════════ -->
+    <div id="tab1" class="hidden">
+      <div class="form-group">
+        <label class="form-label">생년월일</label>
+        <input type="date" id="t1_birth" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">기준일
+          <span class="note">비워두면 오늘 날짜 사용</span>
+        </label>
+        <input type="date" id="t1_ref" />
+      </div>
+      <button class="btn-calc" onclick="calcAge()">만 나이 계산</button>
+      <div class="result-box" id="res1"></div>
+    </div>
+
+    <!-- ══════════ 탭 2 : 두 날짜 사이 기간 ══════════ -->
+    <div id="tab2" class="hidden">
+      <div class="form-group">
+        <label class="form-label">시작일</label>
+        <input type="date" id="t2_from" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">종료일</label>
+        <input type="date" id="t2_to" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">초일 산입 여부</label>
+        <div class="check-row">
+          <input type="checkbox" id="t2_first" />
+          <label for="t2_first">초일 산입 (시작일 당일 포함)</label>
+        </div>
+        <p class="hint">기본값: 초일 불산입 (민법 제157조)</p>
+      </div>
+      <button class="btn-calc" onclick="calcBetween()">기간 계산</button>
+      <div class="result-box" id="res2"></div>
+    </div>
+
+    <!-- ══════════ 탭 3 : 기간 역산 ══════════ -->
+    <div id="tab3" class="hidden">
+      <div class="form-group">
+        <label class="form-label">만료일 (역산 기산일)
+          <span class="note">알고 있는 기간의 마지막 날</span>
+        </label>
+        <input type="date" id="t3_expiry" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">기간</label>
+        <div class="row-2">
+          <input type="number" id="t3_num" min="1" value="1" placeholder="기간 수" />
+          <select id="t3_unit">
+            <option value="day">일 (日)</option>
+            <option value="week">주 (週)</option>
+            <option value="month" selected>월 (月)</option>
+            <option value="year">년 (年)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="calcReverse()">기산점 역산</button>
+      <div class="result-box" id="res3"></div>
+    </div>
+
+    <!-- ══════════ 탭 4 : 감사 임기 ══════════ -->
+    <div id="tab4" class="hidden">
+      <div class="form-group">
+        <label class="form-label">감사선임일
+          <span class="note">주주총회에서 선임된 날</span>
+        </label>
+        <input type="date" id="t4_appt" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">사업연도결산기
+          <span class="note">매 사업연도 종료일</span>
+        </label>
+        <div class="row-2">
+          <input type="number" id="t4_fyMonth" min="1" max="12" value="12" placeholder="결산 월 (1~12)" />
+          <input type="number" id="t4_fyDay"   min="1" max="31" value="31" placeholder="결산 일 (1~31)" />
+        </div>
+        <p class="hint">기본값: 12월 31일 (12월 결산법인) — 다른 결산기인 경우 변경하세요</p>
+      </div>
+      <button class="btn-calc" onclick="calcAuditor()">감사 임기 계산</button>
+      <div class="result-box" id="res4"></div>
+    </div>
+
+    <hr />
+
+    <!-- 법규 요약 -->
+    <div class="info-panel">
+      <strong>민법 기간 계산 주요 원칙</strong>
+      <strong style="margin-top:8px;display:block;">제157조 초일 불산입</strong>
+      기간을 일·주·월·연으로 정한 때에는 기산점 당일을 산입하지 않습니다.<br>
+      단, 오전 0시부터 시작하는 경우에는 초일을 산입합니다.<br>
+      <strong style="margin-top:8px;display:block;">제158조 연령 기산</strong>
+      연령계산에는 출생일을 산입합니다.<br>
+      <strong style="margin-top:8px;display:block;">제160조 역법(曆法)에 의한 계산</strong>
+      주·월·연은 역에 의하여 계산하며, 기산일에 해당한 날의 전일(前日)로 기간이 만료합니다.<br>
+      해당 월에 대응하는 날이 없으면 그 달의 말일(末日)로 만료합니다.<br>
+      <strong style="margin-top:8px;display:block;">제161조 공휴일 등</strong>
+      기간의 말일이 토요일 또는 공휴일에 해당하면 그 익일(다음 평일)로 만료합니다.
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   공휴일 데이터 (2024 ~ 2027)
+   ※ 대체공휴일 포함, 이후 연도는 별도 확인 필요
+═══════════════════════════════════════════ */
+const HOLIDAYS = new Set([
+  // ── 2024 ──
+  '2024-01-01',                                         // 신정
+  '2024-02-09','2024-02-10','2024-02-11','2024-02-12', // 설날 연휴·대체
+  '2024-03-01',                                         // 삼일절
+  '2024-04-10',                                         // 제22대 국회의원선거
+  '2024-05-05','2024-05-06',                            // 어린이날·대체
+  '2024-05-15',                                         // 부처님오신날
+  '2024-06-06',                                         // 현충일
+  '2024-08-15',                                         // 광복절
+  '2024-09-16','2024-09-17','2024-09-18',               // 추석 연휴
+  '2024-10-03',                                         // 개천절
+  '2024-10-09',                                         // 한글날
+  '2024-12-25',                                         // 크리스마스
+
+  // ── 2025 ──
+  '2025-01-01',                                         // 신정
+  '2025-01-28','2025-01-29','2025-01-30',               // 설날 연휴
+  '2025-03-01','2025-03-03',                            // 삼일절·대체(토요일)
+  '2025-05-05','2025-05-06',                            // 어린이날·부처님오신날·대체
+  '2025-06-06',                                         // 현충일
+  '2025-08-15',                                         // 광복절
+  '2025-10-03',                                         // 개천절
+  '2025-10-05','2025-10-06','2025-10-07','2025-10-08', // 추석 연휴·대체
+  '2025-10-09',                                         // 한글날
+  '2025-12-25',                                         // 크리스마스
+
+  // ── 2026 ──
+  '2026-01-01',                                         // 신정
+  '2026-02-16','2026-02-17','2026-02-18',               // 설날 연휴
+  '2026-03-01','2026-03-02',                            // 삼일절·대체(일요일)
+  '2026-05-05',                                         // 어린이날
+  '2026-05-24','2026-05-25',                            // 부처님오신날·대체(일요일)
+  '2026-06-06',                                         // 현충일
+  '2026-08-15','2026-08-17',                            // 광복절·대체(토요일)
+  '2026-09-24','2026-09-25','2026-09-26',               // 추석 연휴
+  '2026-10-03',                                         // 개천절
+  '2026-10-09',                                         // 한글날
+  '2026-12-25',                                         // 크리스마스
+
+  // ── 2027 ──
+  '2027-01-01',                                         // 신정
+  '2027-02-06','2027-02-07','2027-02-08','2027-02-09', // 설날 연휴·대체
+  '2027-03-01',                                         // 삼일절
+  '2027-05-05',                                         // 어린이날
+  '2027-05-13',                                         // 부처님오신날
+  '2027-06-06',                                         // 현충일
+  '2027-08-15','2027-08-16',                            // 광복절·대체(일요일)
+  '2027-10-02','2027-10-03','2027-10-04','2027-10-05', // 추석 연휴·개천절
+  '2027-10-09','2027-10-11',                            // 한글날·대체(토요일)
+  '2027-12-25','2027-12-27',                            // 크리스마스·대체(토요일)
+]);
+
+const HOLIDAY_NAMES = {
+  '2024-01-01':'신정','2024-02-09':'설날 연휴','2024-02-10':'설날',
+  '2024-02-11':'설날 연휴','2024-02-12':'설날 대체공휴일',
+  '2024-03-01':'삼일절','2024-04-10':'제22대 국회의원선거일',
+  '2024-05-05':'어린이날','2024-05-06':'어린이날 대체공휴일',
+  '2024-05-15':'부처님오신날','2024-06-06':'현충일','2024-08-15':'광복절',
+  '2024-09-16':'추석 연휴','2024-09-17':'추석','2024-09-18':'추석 연휴',
+  '2024-10-03':'개천절','2024-10-09':'한글날','2024-12-25':'크리스마스',
+  '2025-01-01':'신정','2025-01-28':'설날 연휴','2025-01-29':'설날',
+  '2025-01-30':'설날 연휴','2025-03-01':'삼일절','2025-03-03':'삼일절 대체공휴일',
+  '2025-05-05':'어린이날·부처님오신날','2025-05-06':'대체공휴일',
+  '2025-06-06':'현충일','2025-08-15':'광복절',
+  '2025-10-03':'개천절','2025-10-05':'추석 연휴','2025-10-06':'추석',
+  '2025-10-07':'추석 연휴','2025-10-08':'추석 대체공휴일','2025-10-09':'한글날',
+  '2025-12-25':'크리스마스',
+  '2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날',
+  '2026-02-18':'설날 연휴','2026-03-01':'삼일절','2026-03-02':'삼일절 대체공휴일',
+  '2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'부처님오신날 대체공휴일',
+  '2026-06-06':'현충일','2026-08-15':'광복절','2026-08-17':'광복절 대체공휴일',
+  '2026-09-24':'추석 연휴','2026-09-25':'추석','2026-09-26':'추석 연휴',
+  '2026-10-03':'개천절','2026-10-09':'한글날','2026-12-25':'크리스마스',
+  '2027-01-01':'신정','2027-02-06':'설날 대체공휴일','2027-02-07':'설날 연휴',
+  '2027-02-08':'설날','2027-02-09':'설날 연휴','2027-03-01':'삼일절',
+  '2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일',
+  '2027-08-15':'광복절','2027-08-16':'광복절 대체공휴일',
+  '2027-10-02':'추석 연휴','2027-10-03':'추석·개천절','2027-10-04':'추석 연휴',
+  '2027-10-05':'대체공휴일','2027-10-09':'한글날','2027-10-11':'한글날 대체공휴일',
+  '2027-12-25':'크리스마스','2027-12-27':'크리스마스 대체공휴일',
+};
+
+/* ═══════════════════════════════════════════
+   유틸 함수
+═══════════════════════════════════════════ */
+const DOW = ['일','월','화','수','목','금','토'];
+
+function mkDate(s) {
+  // 'YYYY-MM-DD' → Date (로컬 자정)
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function toStr(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function fmt(d) {
+  return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`;
+}
+
+function addDays(d, n) {
+  const r = new Date(d);
+  r.setDate(r.getDate() + n);
+  return r;
+}
+
+function isHoliday(d) { return HOLIDAYS.has(toStr(d)); }
+function isSat(d)     { return d.getDay() === 6; }
+function isSun(d)     { return d.getDay() === 0; }
+function isNonWork(d) { return isSat(d) || isSun(d) || isHoliday(d); }
+
+function nextWorkday(d) {
+  let r = new Date(d);
+  let guard = 0;
+  while (isNonWork(r) && guard++ < 30) r = addDays(r, 1);
+  return r;
+}
+
+function dayStatus(d) {
+  if (isHoliday(d)) return { type: 'holiday', name: HOLIDAY_NAMES[toStr(d)] || '공휴일' };
+  if (isSat(d))     return { type: 'sat',     name: '토요일' };
+  if (isSun(d))     return { type: 'sun',     name: '일요일' };
+  return { type: 'work', name: '' };
+}
+
+/* ─────────────────────────────────────
+   월·연 만료일 계산 (제160조②③)
+───────────────────────────────────── */
+function expiryByMonth(calcStart, n) {
+  const y = calcStart.getFullYear();
+  const m = calcStart.getMonth();
+  const d = calcStart.getDate();
+  const total = m + n;
+  const ty = y + Math.floor(total / 12);
+  const tm = ((total % 12) + 12) % 12;
+  const lastDay = new Date(ty, tm + 1, 0).getDate();
+  if (d > lastDay) {
+    // 제160조③: 해당 월에 대응일 없음 → 그 달 말일로 만료
+    return new Date(ty, tm, lastDay);
+  }
+  // 제160조②: 기산일에 해당한 날의 전일 → new Date(ty, tm, d-1)
+  // JS: day=0 은 전달 말일이므로 d=1일 때도 자동 처리
+  return new Date(ty, tm, d - 1);
+}
+
+function expiryByYear(calcStart, n) {
+  const y = calcStart.getFullYear() + n;
+  const m = calcStart.getMonth();
+  const d = calcStart.getDate();
+  const lastDay = new Date(y, m + 1, 0).getDate();
+  if (d > lastDay) {
+    // 윤년→비윤년 2월 29일 → 2월 28일
+    return new Date(y, m, lastDay);
+  }
+  return new Date(y, m, d - 1);
+}
+
+/* ─────────────────────────────────────
+   메인 만료일 계산 (제157~160조)
+───────────────────────────────────── */
+function computeExpiry(startDate, num, unit, includeFirst) {
+  // 실제 기산일
+  const calcStart = includeFirst ? new Date(startDate) : addDays(startDate, 1);
+
+  let expiry;
+  if (unit === 'day') {
+    // 기산일 = 1일째 → expiry = 기산일 + (num-1)
+    expiry = addDays(calcStart, num - 1);
+  } else if (unit === 'week') {
+    // 제160조②: 기산일 + 7*num 날의 전일
+    expiry = addDays(calcStart, 7 * num - 1);
+  } else if (unit === 'month') {
+    expiry = expiryByMonth(calcStart, num);
+  } else {
+    expiry = expiryByYear(calcStart, num);
+  }
+  return { calcStart, expiry };
+}
+
+/* ═══════════════════════════════════════════
+   탭 전환
+═══════════════════════════════════════════ */
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  ['tab0','tab1','tab2','tab3','tab4'].forEach((id, i) => {
+    document.getElementById(id).classList.toggle('hidden', i !== idx);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   탭 0 : 기간 만료일 계산
+═══════════════════════════════════════════ */
+function calcExpiry() {
+  const startStr = document.getElementById('t0_start').value;
+  const num      = parseInt(document.getElementById('t0_num').value, 10);
+  const unit     = document.getElementById('t0_unit').value;
+  const inclFirst = document.getElementById('t0_first').checked;
+  const adjHol   = document.getElementById('t0_holiday').checked;
+
+  if (!startStr)      return alert('기산점(시작일)을 입력하세요.');
+  if (!num || num < 1) return alert('기간 수를 올바르게 입력하세요.');
+
+  const startDate = mkDate(startStr);
+  const { calcStart, expiry } = computeExpiry(startDate, num, unit, inclFirst);
+
+  const status = dayStatus(expiry);
+  const isNonW = isNonWork(expiry);
+  const finalExp = (adjHol && isNonW) ? nextWorkday(expiry) : expiry;
+  const adjusted = adjHol && isNonW;
+
+  const UNIT_KR = { day:'일', week:'주', month:'월', year:'년' };
+
+  let html = `<h3>계산 결과</h3>`;
+
+  html += row('기산점', fmt(startDate));
+  if (!inclFirst) {
+    html += row('실제 기산일', fmt(calcStart), '초일 불산입 적용');
+  }
+  html += row('기간', `${num} ${UNIT_KR[unit]}`);
+
+  if (adjusted) {
+    let badge = '';
+    if (status.type === 'holiday') badge = `<span class="badge badge-red">${status.name}</span>`;
+    else if (status.type === 'sat') badge = `<span class="badge badge-ora">토요일</span>`;
+    else if (status.type === 'sun') badge = `<span class="badge badge-red">일요일</span>`;
+    html += `<div class="result-row">
+      <div class="r-label">원래 만료일${badge}</div>
+      <div class="r-val muted">${fmt(expiry)}</div>
+    </div>`;
+    html += row('최종 만료일', fmt(finalExp), '제161조 순연 적용', true);
+  } else {
+    let badge = '';
+    if (status.type === 'holiday') badge = `<span class="badge badge-red">${status.name}</span>`;
+    else if (status.type === 'sat') badge = `<span class="badge badge-ora">토요일</span>`;
+    html += `<div class="result-row">
+      <div class="r-label">만료일${badge}</div>
+      <div class="r-val big">${fmt(finalExp)}</div>
+    </div>`;
+  }
+
+  // 법적 근거
+  let legal = `<strong>적용 법규</strong>`;
+  if (!inclFirst) {
+    legal += `• 제157조 초일 불산입: 기산점(${fmt(startDate)})은 기간에 산입하지 않음<br>`;
+  } else {
+    legal += `• 초일 산입: 기산점 당일부터 기산<br>`;
+  }
+  if (unit === 'week' || unit === 'month' || unit === 'year') {
+    legal += `• 제160조①: 역법(曆法)에 의하여 계산<br>`;
+    legal += `• 제160조②: 최후의 ${UNIT_KR[unit]}에서 기산일에 해당한 날의 전일(前日)로 만료<br>`;
+  }
+  if (unit === 'month' || unit === 'year') {
+    legal += `• 제160조③: 해당 월에 대응일이 없으면 그 달의 말일로 만료<br>`;
+  }
+  if (adjusted) {
+    legal += `• 제161조: 만료일(${fmt(expiry)})이 ${status.name}이므로 다음 평일(${fmt(finalExp)})로 만료`;
+  } else {
+    legal += `• 제159조: 기간말일의 종료(24:00)로 기간 만료`;
+  }
+
+  html += `<div class="legal-box">${legal}</div>`;
+
+  const box = document.getElementById('res0');
+  box.innerHTML = html;
+  box.classList.add('show');
+}
+
+/* ═══════════════════════════════════════════
+   탭 1 : 연령 계산
+═══════════════════════════════════════════ */
+function calcAge() {
+  const birthStr = document.getElementById('t1_birth').value;
+  const refStr   = document.getElementById('t1_ref').value;
+  if (!birthStr) return alert('생년월일을 입력하세요.');
+
+  const birth = mkDate(birthStr);
+  const ref   = refStr ? mkDate(refStr) : (() => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); })();
+
+  if (birth > ref) return alert('생년월일이 기준일보다 이후일 수 없습니다.');
+
+  // 만 나이 (민법 제158조: 출생일 산입 = 생일 당일에 나이 증가)
+  let age = ref.getFullYear() - birth.getFullYear();
+  const md = ref.getMonth() - birth.getMonth();
+  const dd = ref.getDate()  - birth.getDate();
+  if (md < 0 || (md === 0 && dd < 0)) age--;
+
+  const totalDays = Math.round((ref - birth) / 86400000);
+
+  // 다음 생일
+  let nextBirth = new Date(ref.getFullYear(), birth.getMonth(), birth.getDate());
+  if (nextBirth <= ref) nextBirth = new Date(ref.getFullYear() + 1, birth.getMonth(), birth.getDate());
+  // 윤년 2/29생 처리
+  if (birth.getMonth() === 1 && birth.getDate() === 29) {
+    let ny = ref.getFullYear() + (new Date(ref.getFullYear(), 1, 29).getDate() === 29 && new Date(ref.getFullYear(), 1, 29) > ref ? 0 : 1);
+    while (new Date(ny, 1, 29).getDate() !== 29) ny++;
+    nextBirth = new Date(ny, 1, 29);
+  }
+  const daysUntil = Math.round((nextBirth - ref) / 86400000);
+  const isToday   = daysUntil === 0 || (nextBirth.getFullYear() === ref.getFullYear() && nextBirth.getMonth() === ref.getMonth() && nextBirth.getDate() === ref.getDate());
+
+  // 성년 여부 (민법 제4조: 19세)
+  const isMajor = age >= 19;
+  // 다음 성년 도달일
+  let majorDate = null;
+  if (!isMajor) {
+    majorDate = new Date(birth.getFullYear() + 19, birth.getMonth(), birth.getDate());
+    const lastDayMaj = new Date(birth.getFullYear() + 19, birth.getMonth() + 1, 0).getDate();
+    majorDate = new Date(birth.getFullYear() + 19, birth.getMonth(), Math.min(birth.getDate(), lastDayMaj));
+  }
+
+  let html = `<h3>계산 결과</h3>`;
+  html += row('생년월일', fmt(birth));
+  html += row('기준일', fmt(ref));
+  html += row('만 나이', `${age}세`, '', true);
+  html += row('경과 일수', `${totalDays.toLocaleString()}일`);
+  if (daysUntil === 0) {
+    html += row('생일', '오늘이 생일입니다');
+  } else {
+    html += row('다음 생일까지', `${daysUntil}일 후 (${fmt(nextBirth)})`);
+  }
+  html += row('성년 여부 (민법 제4조)', isMajor ? `성년 (만 ${age}세)` : `미성년 (만 ${age}세)`);
+  if (!isMajor && majorDate) {
+    html += row('성년 도달일', fmt(majorDate));
+  }
+
+  html += `<div class="legal-box"><strong>적용 법규</strong>
+    • 민법 제158조: 연령계산에는 출생일을 산입함 → 출생일 당일부터 만 0세<br>
+    • 민법 제4조: 사람은 19세로 성년에 이름<br>
+    • 만 나이 통일법(2023.6.28. 시행): 법령·공문서·계약에서 만 나이 사용 원칙
+  </div>`;
+
+  const box = document.getElementById('res1');
+  box.innerHTML = html;
+  box.classList.add('show');
+}
+
+/* ═══════════════════════════════════════════
+   탭 2 : 두 날짜 사이 기간
+═══════════════════════════════════════════ */
+function calcBetween() {
+  const fromStr  = document.getElementById('t2_from').value;
+  const toStr    = document.getElementById('t2_to').value;
+  const inclFirst = document.getElementById('t2_first').checked;
+
+  if (!fromStr || !toStr) return alert('시작일과 종료일을 모두 입력하세요.');
+
+  const from = mkDate(fromStr);
+  const to   = mkDate(toStr);
+  if (from > to) return alert('종료일이 시작일보다 앞설 수 없습니다.');
+
+  const calcFrom = inclFirst ? from : addDays(from, 1);
+  const totalDays = Math.round((to - calcFrom) / 86400000) + 1;
+
+  if (totalDays < 1) {
+    return alert('초일 불산입 시 시작일 다음날부터 계산됩니다. 종료일이 시작일과 같거나 하루 뒤인 경우 0일이 됩니다.');
+  }
+
+  const weeks      = Math.floor(totalDays / 7);
+  const remDays    = totalDays % 7;
+
+  // 역법 기준 개월 수
+  let months = (to.getFullYear() - calcFrom.getFullYear()) * 12 + (to.getMonth() - calcFrom.getMonth());
+  if (to.getDate() < calcFrom.getDate()) months--;
+  if (months < 0) months = 0;
+
+  // 개월 이후 남은 일수
+  const afterMonthsDate = new Date(calcFrom.getFullYear(), calcFrom.getMonth() + months, calcFrom.getDate());
+  const remDaysAfterMonths = Math.round((to - afterMonthsDate) / 86400000);
+
+  // 역법 기준 연수
+  let years = to.getFullYear() - calcFrom.getFullYear();
+  if (to.getMonth() < calcFrom.getMonth() ||
+     (to.getMonth() === calcFrom.getMonth() && to.getDate() < calcFrom.getDate())) years--;
+  if (years < 0) years = 0;
+
+  let html = `<h3>계산 결과</h3>`;
+  html += row('시작일', fmt(from));
+  if (!inclFirst) html += row('실제 기산일', fmt(calcFrom), '초일 불산입 적용');
+  html += row('종료일', fmt(to));
+  html += row('총 일수', `${totalDays.toLocaleString()}일`, '', true);
+  html += row('개월·일 환산', `${months}개월 ${remDaysAfterMonths}일`);
+  html += row('주 환산', `${weeks}주 ${remDays}일`);
+  if (months > 0) html += row('월 환산 (역법)', `${months}개월 이상`);
+  if (years  > 0) html += row('연 환산 (역법)', `${years}년 이상`);
+
+  html += `<div class="legal-box"><strong>적용 법규</strong>
+    ${!inclFirst ? `• 제157조 초일 불산입: 시작일(${fmt(from)})은 기간에 산입하지 않음<br>` : ''}
+    • 제159조: 기간말일의 종료(24:00)로 기간 만료<br>
+    • 제160조: 주·월·연은 역법에 의하여 계산
+  </div>`;
+
+  const box = document.getElementById('res2');
+  box.innerHTML = html;
+  box.classList.add('show');
+}
+
+/* ═══════════════════════════════════════════
+   역산 헬퍼 함수
+   역산 기산일(만료일) 불산입 → 기산점 = 만료일 - N
+═══════════════════════════════════════════ */
+function reverseByMonth(expiry, n) {
+  const y = expiry.getFullYear();
+  const d = expiry.getDate();
+  let ty = y;
+  let tm = expiry.getMonth() - n;
+  // 음수 월 처리
+  while (tm < 0)  { tm += 12; ty--; }
+  while (tm >= 12){ tm -= 12; ty++; }
+  const lastDay = new Date(ty, tm + 1, 0).getDate();
+  return new Date(ty, tm, Math.min(d, lastDay));
+}
+
+function reverseByYear(expiry, n) {
+  const ty = expiry.getFullYear() - n;
+  const m  = expiry.getMonth();
+  const d  = expiry.getDate();
+  const lastDay = new Date(ty, m + 1, 0).getDate();
+  return new Date(ty, m, Math.min(d, lastDay));
+}
+
+/* ═══════════════════════════════════════════
+   탭 3 : 기간 역산
+═══════════════════════════════════════════ */
+function calcReverse() {
+  const expiryStr = document.getElementById('t3_expiry').value;
+  const num       = parseInt(document.getElementById('t3_num').value, 10);
+  const unit      = document.getElementById('t3_unit').value;
+
+  if (!expiryStr)       return alert('만료일을 입력하세요.');
+  if (!num || num < 1)  return alert('기간 수를 올바르게 입력하세요.');
+
+  const expiry = mkDate(expiryStr);
+  const UNIT_KR = { day:'일', week:'주', month:'월', year:'년' };
+
+  // 역산: 기산점 = 만료일 - N (역산 기산일 불산입)
+  let startDate;
+  if (unit === 'day') {
+    startDate = addDays(expiry, -num);
+  } else if (unit === 'week') {
+    startDate = addDays(expiry, -7 * num);
+  } else if (unit === 'month') {
+    startDate = reverseByMonth(expiry, num);
+  } else {
+    startDate = reverseByYear(expiry, num);
+  }
+
+  // 만료일의 공휴일 여부 (역산이므로 만료일은 이미 확정된 날짜)
+  const expiryStatus = dayStatus(expiry);
+
+  let html = `<h3>계산 결과</h3>`;
+
+  html += row('만료일 (역산 기산일)', fmt(expiry));
+
+  // 만료일이 공휴일/토요일이면 안내
+  if (expiryStatus.type !== 'work') {
+    let badge = expiryStatus.type === 'sat'
+      ? `<span class="badge badge-ora">토요일</span>`
+      : `<span class="badge badge-red">${expiryStatus.name}</span>`;
+    html += `<div class="result-row">
+      <div class="r-label">만료일 참고</div>
+      <div class="r-val" style="font-size:.82rem;color:#92400e">
+        입력한 만료일이 ${expiryStatus.name}입니다.${badge}<br>
+        <span style="font-size:.76rem;color:#9ca3af">민법 제161조에 의해 실제 만료일은 이미 순연된 날이어야 합니다.</span>
+      </div>
+    </div>`;
+  }
+
+  html += row('기간', `${num} ${UNIT_KR[unit]}`);
+  html += row('기산점', fmt(startDate), '역산 기산일(만료일) 불산입 적용', true);
+
+  // 검증: 기산점 → 순산 만료일
+  const { expiry: fwdExpiry } = computeExpiry(startDate, num, unit, false);
+  const fwdMatch = toStr(fwdExpiry) === toStr(expiry);
+  html += `<div class="result-row">
+    <div class="r-label">검증 (순산)</div>
+    <div class="r-val" style="font-size:.82rem">
+      ${fmt(startDate)} 기산 → 만료일: <strong>${fmt(fwdExpiry)}</strong>
+      ${fwdMatch
+        ? `<span class="badge badge-blue">일치</span>`
+        : `<span class="badge badge-ora">비일치 (역법 말일 처리로 인한 차이)</span>`}
+    </div>
+  </div>`;
+
+  // 법적 근거
+  let legal = `<strong>적용 법규 (역산)</strong>`;
+  legal += `• 역산 기산일 불산입: 만료일(${fmt(expiry)})은 기간에 산입하지 않고 그 전날부터 역산<br>`;
+  if (unit === 'week' || unit === 'month' || unit === 'year') {
+    legal += `• 제160조①: 역법(曆法)에 의하여 계산<br>`;
+  }
+  if (unit === 'month' || unit === 'year') {
+    legal += `• 제160조③ 준용: 해당 월에 대응일이 없으면 그 달의 말일<br>`;
+  }
+  legal += `• 기산점(${fmt(startDate)})에 법률행위·사건이 있었으면 위 만료일에 기간이 만료됨`;
+
+  html += `<div class="legal-box">${legal}</div>`;
+
+  const box = document.getElementById('res3');
+  box.innerHTML = html;
+  box.classList.add('show');
+}
+
+/* ═══════════════════════════════════════════
+   탭 4 : 감사 임기 (상법 제410조)
+═══════════════════════════════════════════ */
+function calcAuditor() {
+  const apptStr = document.getElementById('t4_appt').value;
+  if (!apptStr) return alert('감사선임일을 입력하세요.');
+
+  const apptDate = mkDate(apptStr);
+  const fyMonth  = parseInt(document.getElementById('t4_fyMonth').value, 10);
+  const fyDay    = parseInt(document.getElementById('t4_fyDay').value, 10);
+
+  if (isNaN(fyMonth) || fyMonth < 1 || fyMonth > 12) return alert('결산 월을 1~12로 입력하세요.');
+  if (isNaN(fyDay)   || fyDay   < 1 || fyDay   > 31) return alert('결산 일을 1~31로 입력하세요.');
+
+  // 유효하지 않은 날짜 확인 (비윤년 2023 기준)
+  const fyCheck = new Date(2023, fyMonth - 1, fyDay);
+  if (fyCheck.getMonth() !== fyMonth - 1) return alert('입력하신 결산일이 해당 월에 존재하지 않습니다.');
+
+  // 취임 후 3년이 되는 날 (역년 가산, 민법 기간 아님)
+  const apptY = apptDate.getFullYear();
+  const apptM = apptDate.getMonth();
+  const apptD = apptDate.getDate();
+  let threeYearMark = new Date(apptY + 3, apptM, apptD);
+  if (threeYearMark.getMonth() !== apptM) {
+    // 2/29 취임 → 비윤년의 2/28
+    threeYearMark = new Date(apptY + 3, apptM + 1, 0);
+  }
+
+  // 연도별 결산기일 생성 (해당 월에 대응일 없으면 말일)
+  const getFyEnd = (year) => {
+    const d = new Date(year, fyMonth - 1, fyDay);
+    return d.getMonth() !== fyMonth - 1 ? new Date(year, fyMonth, 0) : d;
+  };
+
+  // threeYearMark보다 이전인 마지막 결산기일 탐색
+  let fyEndYear = threeYearMark.getFullYear();
+  let fyEndDate = getFyEnd(fyEndYear);
+  while (fyEndDate >= threeYearMark) {
+    fyEndYear--;
+    fyEndDate = getFyEnd(fyEndYear);
+  }
+
+  // 정기총회 법정 개최기한 = 결산기일 + 3개월 (상법 제365조)
+  const agmRawM = fyEndDate.getMonth() + 3;
+  const agmY    = fyEndDate.getFullYear() + Math.floor(agmRawM / 12);
+  const agmMod  = agmRawM % 12;
+  const agmLast = new Date(agmY, agmMod + 1, 0).getDate();
+  const agmDeadline = new Date(agmY, agmMod, Math.min(fyEndDate.getDate(), agmLast));
+
+  // 정기총회 최조 개최가능일 (결산기일 다음날)
+  const earlyAGM = addDays(fyEndDate, 1);
+
+  // 3년 초과 여부 판정
+  let exceedBadge, exceedDetail;
+  if (agmDeadline < threeYearMark) {
+    exceedBadge  = `<span class="badge badge-blue">3년 미만</span>`;
+    exceedDetail = `정기총회 법정기한(${fmt(agmDeadline)})이 3년 기준일 이전이므로, 적법하게 개최하면 반드시 3년 이내에 임기가 종결됩니다.`;
+  } else if (earlyAGM >= threeYearMark) {
+    exceedBadge  = `<span class="badge badge-red">반드시 3년 초과</span>`;
+    exceedDetail = `정기총회 개최가능일(${fmt(earlyAGM)} 이후)이 모두 3년 기준일 이후이므로, 반드시 3년을 초과합니다.`;
+  } else {
+    exceedBadge  = `<span class="badge badge-ora">시기에 따라 상이</span>`;
+    exceedDetail = `정기총회를 ${fmt(threeYearMark)} 이전에 종결하면 3년 이내, 이후에 종결하면 3년 초과입니다.`;
+  }
+
+  let html = `<h3>계산 결과</h3>`;
+  html += row('감사선임일', fmt(apptDate));
+  html += row('사업연도결산기', `매년 ${fyMonth}월 ${fyDay}일`);
+  html += `<div class="result-row">
+    <div class="r-label" style="font-size:1.15rem;color:#c0392b;font-weight:800">취임 후 3년 기준일</div>
+    <div class="r-val big">${fmt(threeYearMark)}<div style="font-size:.75rem;color:#9ca3af;margin-top:2px">이 날 이전의 최종 결산기가 임기 결정</div></div>
+  </div>`;
+  html += row('임기 결정 결산기', `${fyEndYear}년도 사업연도`);
+  html += row('결산기일', fmt(fyEndDate));
+  html += `<div class="result-row">
+    <div class="r-label" style="font-size:1.15rem;color:#c0392b;font-weight:800">임기만료일</div>
+    <div class="r-val" style="font-size:1.15rem;color:#c0392b;font-weight:800">
+      ${fyEndYear}년도 결산기 정기총회 종결시
+      <div style="font-size:.76rem;color:#9ca3af;margin-top:3px;font-weight:400">정기총회 법정 개최기한: ${fmt(agmDeadline)} 이내</div>
+    </div>
+  </div>`;
+  html += `<div class="result-row">
+    <div class="r-label">3년 초과 여부</div>
+    <div class="r-val" style="text-align:right">
+      ${exceedBadge}
+      <div style="font-size:.76rem;color:#4a5568;margin-top:4px;text-align:right;line-height:1.5">${exceedDetail}</div>
+    </div>
+  </div>`;
+  html += `<div class="legal-box">
+    <strong>상법 제410조 (감사의 임기)</strong>
+    감사의 임기는 취임후 3년내의 최종의 결산기에 관한 정기총회의 종결시까지로 한다.<br><br>
+    <strong>계산 방법</strong>
+    ① 취임일로부터 3년이 되는 날(3년 기준일)을 특정합니다.<br>
+    ② 3년 기준일 이전에 도래하는 최종 결산기(임기 결정 결산기)를 특정합니다.<br>
+    ③ 해당 결산기에 관한 정기총회의 종결 시점이 임기만료일입니다.<br>
+    ※ 정기총회는 매 결산기 후 3개월 이내 개최하여야 합니다 (상법 제365조).
+  </div>`;
+
+  const box = document.getElementById('res4');
+  box.innerHTML = html;
+  box.classList.add('show');
+}
+
+/* ─── 결과 행 헬퍼 ─── */
+function row(label, val, sub, big) {
+  const cls = big ? 'r-val big' : 'r-val';
+  const subHtml = sub ? `<div style="font-size:.75rem;color:#9ca3af;margin-top:2px">${sub}</div>` : '';
+  return `<div class="result-row">
+    <div class="r-label">${label}</div>
+    <div class="${cls}">${val}${subHtml}</div>
+  </div>`;
+}
+
+/* ─── 초기값: 오늘 날짜 ─── */
+window.addEventListener('DOMContentLoaded', () => {
+  const today = toStr(new Date());
+  document.getElementById('t0_start').value  = today;
+  document.getElementById('t1_ref').value    = today;
+  document.getElementById('t2_from').value   = today;
+  document.getElementById('t2_to').value     = today;
+  document.getElementById('t3_expiry').value = today;
+  document.getElementById('t4_appt').value   = today;
+});
+</script>
+</body>
+</html>
