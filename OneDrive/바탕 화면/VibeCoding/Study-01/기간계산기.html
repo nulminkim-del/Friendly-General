@@ -117,74 +117,179 @@
     .check-row label { font-size: 0.88rem; font-weight: 500; cursor: pointer; color: #374151; }
     .hint { margin-top: 5px; font-size: 0.77rem; color: #9ca3af; }
 
-    /* ── 버튼 ── */
+    /* ── 버튼 영역 ── */
+    .btn-area {
+      margin-top: 8px;
+      padding-top: 20px;
+      border-top: 1px solid #e5eaf2;
+    }
     .btn-calc {
       width: 100%;
-      padding: 14px;
-      background: linear-gradient(135deg, #1d5dbf 0%, #2d82e0 100%);
+      padding: 15px;
+      background: #1d5dbf;
       color: #fff;
       border: none;
       border-radius: 10px;
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      letter-spacing: 0.3px;
-      transition: opacity .2s, transform .1s;
-      box-shadow: 0 3px 10px rgba(29,93,191,.3);
+      letter-spacing: 0.5px;
+      transition: background .18s, box-shadow .18s, transform .1s;
+      box-shadow: 0 2px 8px rgba(29,93,191,.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 52px;
     }
-    .btn-calc:hover  { opacity: .92; }
-    .btn-calc:active { transform: scale(.99); }
+    .btn-calc::before {
+      content: '';
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='white'%3E%3Cpath d='M14 1H2C1.45 1 1 1.45 1 2v12c0 .55.45 1 1 1h12c.55 0 1-.45 1-1V2c0-.55-.45-1-1-1zm-1 7h-4v4H7V8H3V6h4V2h2v4h4v2z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-size: contain;
+      flex-shrink: 0;
+    }
+    .btn-calc:hover  {
+      background: #1850a8;
+      box-shadow: 0 4px 14px rgba(29,93,191,.38);
+    }
+    .btn-calc:active { transform: scale(.985); }
+    .btn-calc:focus-visible {
+      outline: 3px solid #4a90d9;
+      outline-offset: 2px;
+    }
 
     /* ── 결과 ── */
     .result-box {
-      margin-top: 26px;
-      background: #f0f6ff;
+      margin-top: 24px;
+      background: #fff;
       border-radius: 12px;
-      border-left: 4px solid #1d5dbf;
-      padding: 20px 22px;
+      border: 1.5px solid #d0e3f8;
+      box-shadow: 0 2px 10px rgba(29,93,191,.07);
+      padding: 0;
       display: none;
+      overflow: hidden;
     }
     .result-box.show { display: block; }
-    .result-box h3 { font-size: 1rem; font-weight: 700; color: #1a3a6b; margin-bottom: 14px; }
+
+    .result-header {
+      background: linear-gradient(135deg, #1a3a6b 0%, #1d5dbf 100%);
+      padding: 13px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .result-header h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.3px;
+      margin: 0;
+    }
+    .result-header::before {
+      content: '';
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='white'%3E%3Cpath d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm.75 10.5h-1.5v-5h1.5v5zm0-6.5h-1.5V3.5h1.5V5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-size: contain;
+      flex-shrink: 0;
+    }
+
+    .result-body {
+      padding: 6px 20px 16px;
+    }
 
     .result-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      padding: 9px 0;
-      border-bottom: 1px solid #d8e8f8;
-      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid #ecf1f8;
+      gap: 16px;
     }
     .result-row:last-of-type { border-bottom: none; }
-    .r-label { font-size: 0.84rem; color: #4a5568; font-weight: 500; flex-shrink: 0; }
-    .r-val   { font-size: 0.94rem; color: #1e2a3a; font-weight: 600; text-align: right; }
-    .r-val.big { font-size: 1.15rem; color: #c0392b; font-weight: 800; }
-    .r-val.muted { color: #9ca3af; text-decoration: line-through; font-size: 0.88rem; }
+
+    .r-label {
+      font-size: 0.82rem;
+      color: #6b7a90;
+      font-weight: 500;
+      flex-shrink: 0;
+      padding-top: 1px;
+      max-width: 45%;
+    }
+    .r-val {
+      font-size: 0.95rem;
+      color: #1e2a3a;
+      font-weight: 600;
+      text-align: right;
+      word-break: keep-all;
+    }
+
+    /* 핵심 결과 강조: 별도 행 스타일 */
+    .result-row.highlight {
+      background: #f5f9ff;
+      margin: 0 -20px;
+      padding: 13px 20px;
+      border-bottom: 1px solid #d0e3f8;
+    }
+    .result-row.highlight .r-label {
+      font-size: 0.88rem;
+      color: #1a3a6b;
+      font-weight: 700;
+    }
+    .result-row.highlight .r-val {
+      font-size: 1.12rem;
+      color: #1550a8;
+      font-weight: 800;
+    }
+
+    /* 취소선 처리 (순연 전 날짜) */
+    .r-val.muted {
+      color: #b0bcc8;
+      text-decoration: line-through;
+      font-size: 0.88rem;
+      font-weight: 400;
+    }
 
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 20px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
-      margin-left: 5px;
+      margin-left: 6px;
       vertical-align: middle;
+      letter-spacing: 0.1px;
     }
     .badge-red  { background: #fee2e2; color: #b91c1c; }
     .badge-ora  { background: #ffedd5; color: #c2410c; }
-    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+    .badge-blue { background: #dbeafe; color: #1850a8; }
+    .badge-green { background: #dcfce7; color: #15803d; }
 
     .legal-box {
-      margin-top: 14px;
-      background: #fff8f0;
-      border: 1px solid #fde68a;
-      border-radius: 8px;
+      margin: 12px 0 4px;
+      background: #fafbfc;
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid #94a3b8;
+      border-radius: 0 8px 8px 0;
       padding: 12px 14px;
-      font-size: 0.8rem;
-      color: #78350f;
-      line-height: 1.75;
+      font-size: 0.79rem;
+      color: #4a5568;
+      line-height: 1.8;
     }
-    .legal-box strong { display: block; color: #92400e; font-size: 0.82rem; margin-bottom: 4px; }
+    .legal-box strong {
+      display: block;
+      color: #374151;
+      font-size: 0.8rem;
+      margin-bottom: 5px;
+      margin-top: 4px;
+    }
+    .legal-box strong:first-child { margin-top: 0; }
 
     /* ── 구분선 ── */
     hr { border: none; border-top: 1px solid #e5eaf2; margin: 26px 0; }
@@ -202,10 +307,28 @@
 
     .hidden { display: none; }
 
+    /* ── 결과 박스 내부 여백 정렬 ── */
+    .result-body .legal-box {
+      margin-left: -20px;
+      margin-right: -20px;
+      border-radius: 0;
+      border-left-width: 3px;
+      border-right: none;
+      border-bottom: none;
+    }
+    .result-body .result-row:first-child {
+      padding-top: 14px;
+    }
+
     @media (max-width: 480px) {
       .card { padding: 20px 16px 24px; }
       header h1 { font-size: 1.5rem; }
       .tab-btn { font-size: 0.78rem; padding: 12px 4px; }
+      .result-row { flex-direction: column; gap: 4px; }
+      .r-label { max-width: 100%; }
+      .r-val { text-align: left; }
+      .result-row.highlight .r-val { font-size: 1.05rem; }
+      .result-body .legal-box { margin-left: -16px; margin-right: -16px; }
     }
   </style>
 </head>
@@ -261,7 +384,9 @@
           <label for="t0_holiday">만료일이 공휴일·토요일이면 다음 평일로 순연 (민법 제161조)</label>
         </div>
       </div>
-      <button class="btn-calc" onclick="calcExpiry()">기간 만료일 계산</button>
+      <div class="btn-area">
+        <button class="btn-calc" onclick="calcExpiry()">기간 만료일 계산</button>
+      </div>
       <div class="result-box" id="res0"></div>
     </div>
 
@@ -277,7 +402,9 @@
         </label>
         <input type="date" id="t1_ref" />
       </div>
-      <button class="btn-calc" onclick="calcAge()">만 나이 계산</button>
+      <div class="btn-area">
+        <button class="btn-calc" onclick="calcAge()">만 나이 계산</button>
+      </div>
       <div class="result-box" id="res1"></div>
     </div>
 
@@ -299,7 +426,9 @@
         </div>
         <p class="hint">기본값: 초일 불산입 (민법 제157조)</p>
       </div>
-      <button class="btn-calc" onclick="calcBetween()">기간 계산</button>
+      <div class="btn-area">
+        <button class="btn-calc" onclick="calcBetween()">기간 계산</button>
+      </div>
       <div class="result-box" id="res2"></div>
     </div>
 
@@ -323,7 +452,9 @@
           </select>
         </div>
       </div>
-      <button class="btn-calc" onclick="calcReverse()">기산점 역산</button>
+      <div class="btn-area">
+        <button class="btn-calc" onclick="calcReverse()">기산점 역산</button>
+      </div>
       <div class="result-box" id="res3"></div>
     </div>
 
@@ -355,7 +486,9 @@
         </div>
         <p class="hint">입력 시 임기만료일을 정확한 연·월·일로 표시합니다</p>
       </div>
-      <button class="btn-calc" onclick="calcAuditor()">감사 임기 계산</button>
+      <div class="btn-area">
+        <button class="btn-calc" onclick="calcAuditor()">감사 임기 계산</button>
+      </div>
       <div class="result-box" id="res4"></div>
     </div>
 
@@ -600,32 +733,29 @@ function calcExpiry() {
 
   const UNIT_KR = { day:'일', week:'주', month:'월', year:'년' };
 
-  let html = `<h3>계산 결과</h3>`;
+  let body = '';
 
-  html += row('기산점', fmt(startDate));
+  body += row('기산점', fmt(startDate));
   if (!inclFirst) {
-    html += row('실제 기산일', fmt(calcStart), '초일 불산입 적용');
+    body += row('실제 기산일', fmt(calcStart), '초일 불산입 적용');
   }
-  html += row('기간', `${num} ${UNIT_KR[unit]}`);
+  body += row('기간', `${num} ${UNIT_KR[unit]}`);
 
   if (adjusted) {
     let badge = '';
     if (status.type === 'holiday') badge = `<span class="badge badge-red">${status.name}</span>`;
     else if (status.type === 'sat') badge = `<span class="badge badge-ora">토요일</span>`;
     else if (status.type === 'sun') badge = `<span class="badge badge-red">일요일</span>`;
-    html += `<div class="result-row">
+    body += `<div class="result-row">
       <div class="r-label">원래 만료일${badge}</div>
       <div class="r-val muted">${fmt(expiry)}</div>
     </div>`;
-    html += row('최종 만료일', fmt(finalExp), '제161조 순연 적용', true);
+    body += row('최종 만료일', fmt(finalExp), '제161조 순연 적용', true);
   } else {
     let badge = '';
     if (status.type === 'holiday') badge = `<span class="badge badge-red">${status.name}</span>`;
     else if (status.type === 'sat') badge = `<span class="badge badge-ora">토요일</span>`;
-    html += `<div class="result-row">
-      <div class="r-label">만료일${badge}</div>
-      <div class="r-val big">${fmt(finalExp)}</div>
-    </div>`;
+    body += row(`만료일${badge}`, fmt(finalExp), '', true);
   }
 
   // 법적 근거
@@ -648,10 +778,10 @@ function calcExpiry() {
     legal += `• 제159조: 기간말일의 종료(24:00)로 기간 만료`;
   }
 
-  html += `<div class="legal-box">${legal}</div>`;
+  body += `<div class="legal-box">${legal}</div>`;
 
   const box = document.getElementById('res0');
-  box.innerHTML = html;
+  box.innerHTML = resultWrap('계산 결과', body);
   box.classList.add('show');
 }
 
@@ -684,23 +814,25 @@ function calcAge() {
     majorDate = new Date(birth.getFullYear() + 19, birth.getMonth(), Math.min(birth.getDate(), lastDayMaj));
   }
 
-  let html = `<h3>계산 결과</h3>`;
-  html += row('생년월일', fmt(birth));
-  html += row('기준일', fmt(ref));
-  html += row('만 나이', `${age}세`, '', true);
-  html += row('성년 여부 (민법 제4조)', isMajor ? `성년 (만 ${age}세)` : `미성년 (만 ${age}세)`);
+  let body = '';
+  body += row('생년월일', fmt(birth));
+  body += row('기준일', fmt(ref));
+  body += row('만 나이', `${age}세`, '', true);
+  body += row('성년 여부 (민법 제4조)', isMajor
+    ? `성년 (만 ${age}세) <span class="badge badge-blue">성년</span>`
+    : `미성년 (만 ${age}세) <span class="badge badge-ora">미성년</span>`);
   if (!isMajor && majorDate) {
-    html += row('성년 도달일', fmt(majorDate));
+    body += row('성년 도달일', fmt(majorDate));
   }
 
-  html += `<div class="legal-box"><strong>적용 법규</strong>
+  body += `<div class="legal-box"><strong>적용 법규</strong>
     • 민법 제158조: 연령계산에는 출생일을 산입함 → 출생일 당일부터 만 0세<br>
     • 민법 제4조: 사람은 19세로 성년에 이름<br>
     • 만 나이 통일법(2023.6.28. 시행): 법령·공문서·계약에서 만 나이 사용 원칙
   </div>`;
 
   const box = document.getElementById('res1');
-  box.innerHTML = html;
+  box.innerHTML = resultWrap('계산 결과', body);
   box.classList.add('show');
 }
 
@@ -743,23 +875,23 @@ function calcBetween() {
      (to.getMonth() === calcFrom.getMonth() && to.getDate() < calcFrom.getDate())) years--;
   if (years < 0) years = 0;
 
-  let html = `<h3>계산 결과</h3>`;
-  html += row('시작일', fmt(from));
-  if (!inclFirst) html += row('실제 기산일', fmt(calcFrom), '초일 불산입 적용');
-  html += row('종료일', fmt(to));
-  html += row('총 일수', `${totalDays.toLocaleString()}일`, '', true);
-  html += row('개월·일 환산', `${months}개월 ${remDaysAfterMonths}일`);
-  html += row('주 환산', `${weeks}주 ${remDays}일`);
-  if (years  > 0) html += row('연 환산 (역법)', `${years}년 이상`);
+  let body = '';
+  body += row('시작일', fmt(from));
+  if (!inclFirst) body += row('실제 기산일', fmt(calcFrom), '초일 불산입 적용');
+  body += row('종료일', fmt(to));
+  body += row('총 일수', `${totalDays.toLocaleString()}일`, '', true);
+  body += row('개월·일 환산', `${months}개월 ${remDaysAfterMonths}일`);
+  body += row('주 환산', `${weeks}주 ${remDays}일`);
+  if (years > 0) body += row('연 환산 (역법)', `${years}년 이상`);
 
-  html += `<div class="legal-box"><strong>적용 법규</strong>
+  body += `<div class="legal-box"><strong>적용 법규</strong>
     ${!inclFirst ? `• 제157조 초일 불산입: 시작일(${fmt(from)})은 기간에 산입하지 않음<br>` : ''}
     • 제159조: 기간말일의 종료(24:00)로 기간 만료<br>
     • 제160조: 주·월·연은 역법에 의하여 계산
   </div>`;
 
   const box = document.getElementById('res2');
-  box.innerHTML = html;
+  box.innerHTML = resultWrap('계산 결과', body);
   box.classList.add('show');
 }
 
@@ -816,33 +948,33 @@ function calcReverse() {
   // 만료일의 공휴일 여부 (역산이므로 만료일은 이미 확정된 날짜)
   const expiryStatus = dayStatus(expiry);
 
-  let html = `<h3>계산 결과</h3>`;
+  let body = '';
 
-  html += row('만료일 (역산 기산일)', fmt(expiry));
+  body += row('만료일 (역산 기산일)', fmt(expiry));
 
   // 만료일이 공휴일/토요일이면 안내
   if (expiryStatus.type !== 'work') {
     let badge = expiryStatus.type === 'sat'
       ? `<span class="badge badge-ora">토요일</span>`
       : `<span class="badge badge-red">${expiryStatus.name}</span>`;
-    html += `<div class="result-row">
+    body += `<div class="result-row">
       <div class="r-label">만료일 참고</div>
-      <div class="r-val" style="font-size:.82rem;color:#92400e">
+      <div class="r-val" style="font-size:.82rem;color:#92400e;text-align:right">
         입력한 만료일이 ${expiryStatus.name}입니다.${badge}<br>
-        <span style="font-size:.76rem;color:#9ca3af">민법 제161조에 의해 실제 만료일은 이미 순연된 날이어야 합니다.</span>
+        <span style="font-size:.76rem;color:#9ca3af;font-weight:400">민법 제161조에 의해 실제 만료일은 이미 순연된 날이어야 합니다.</span>
       </div>
     </div>`;
   }
 
-  html += row('기간', `${num} ${UNIT_KR[unit]}`);
-  html += row('기산점', fmt(startDate), '역산 기산일(만료일) 불산입 적용', true);
+  body += row('기간', `${num} ${UNIT_KR[unit]}`);
+  body += row('기산점', fmt(startDate), '역산 기산일(만료일) 불산입 적용', true);
 
   // 검증: 기산점 → 순산 만료일
   const { expiry: fwdExpiry } = computeExpiry(startDate, num, unit, false);
   const fwdMatch = toStr(fwdExpiry) === toStr(expiry);
-  html += `<div class="result-row">
+  body += `<div class="result-row">
     <div class="r-label">검증 (순산)</div>
-    <div class="r-val" style="font-size:.82rem">
+    <div class="r-val" style="font-size:.82rem;text-align:right">
       ${fmt(startDate)} 기산 → 만료일: <strong>${fmt(fwdExpiry)}</strong>
       ${fwdMatch
         ? `<span class="badge badge-blue">일치</span>`
@@ -861,10 +993,10 @@ function calcReverse() {
   }
   legal += `• 기산점(${fmt(startDate)})에 법률행위·사건이 있었으면 위 만료일에 기간이 만료됨`;
 
-  html += `<div class="legal-box">${legal}</div>`;
+  body += `<div class="legal-box">${legal}</div>`;
 
   const box = document.getElementById('res3');
-  box.innerHTML = html;
+  box.innerHTML = resultWrap('계산 결과', body);
   box.classList.add('show');
 }
 
@@ -934,21 +1066,17 @@ function calcAuditor() {
     exactAgmDate = candidate;
   }
 
-  let html = `<h3>계산 결과</h3>`;
-  html += row('감사선임일', fmt(apptDate));
-  html += `<div class="result-row">
-    <div class="r-label" style="font-size:1rem;color:#1a3a6b;font-weight:700">취임 후 3년 기준일</div>
-    <div class="r-val big">${fmt(threeYearMark)}<div style="font-size:.75rem;color:#9ca3af;margin-top:2px">이 날 이전의 최종 결산기가 임기 결정</div></div>
-  </div>`;
-  html += `<div class="result-row">
-    <div class="r-label" style="font-size:1.15rem;color:#c0392b;font-weight:800">임기만료일</div>
-    <div class="r-val" style="font-size:1.15rem;color:#c0392b;font-weight:800">
-      ${exactAgmDate ? fmt(exactAgmDate) : `${fyEndYear}년도 결산기 정기총회 종결시`}
-    </div>
-  </div>`;
-  html += `<div class="legal-box">
+  let body = '';
+  body += row('감사선임일', fmt(apptDate));
+  body += row('취임 후 3년 기준일', fmt(threeYearMark), '이 날 이전의 최종 결산기가 임기 결정');
+  body += row('임기 결정 결산기', `${fyEndYear}년도 결산기 (${fyEndDate.getFullYear()}년 ${fyEndDate.getMonth()+1}월 ${fyEndDate.getDate()}일)`);
+  body += row('임기만료일',
+    exactAgmDate ? fmt(exactAgmDate) : `${fyEndYear}년도 결산기 정기총회 종결시`,
+    exactAgmDate ? '' : '정기총회 개최일을 입력하면 정확한 날짜로 표시됩니다',
+    true);
+  body += `<div class="legal-box">
     <strong>상법 제410조 (감사의 임기)</strong>
-    감사의 임기는 취임후 3년내의 최종의 결산기에 관한 정기총회의 종결시까지로 한다.<br><br>
+    감사의 임기는 취임후 3년내의 최종의 결산기에 관한 정기총회의 종결시까지로 한다.<br>
     <strong>계산 방법</strong>
     ① 취임일로부터 3년이 되는 날(3년 기준일)을 특정합니다.<br>
     ② 3년 기준일 이전에 도래하는 최종 결산기(임기 결정 결산기)를 특정합니다.<br>
@@ -957,18 +1085,23 @@ function calcAuditor() {
   </div>`;
 
   const box = document.getElementById('res4');
-  box.innerHTML = html;
+  box.innerHTML = resultWrap('계산 결과', body);
   box.classList.add('show');
 }
 
 /* ─── 결과 행 헬퍼 ─── */
 function row(label, val, sub, big) {
-  const cls = big ? 'r-val big' : 'r-val';
-  const subHtml = sub ? `<div style="font-size:.75rem;color:#9ca3af;margin-top:2px">${sub}</div>` : '';
-  return `<div class="result-row">
+  const rowCls = big ? 'result-row highlight' : 'result-row';
+  const subHtml = sub ? `<div style="font-size:.74rem;color:#94a3b8;margin-top:3px;font-weight:400">${sub}</div>` : '';
+  return `<div class="${rowCls}">
     <div class="r-label">${label}</div>
-    <div class="${cls}">${val}${subHtml}</div>
+    <div class="r-val">${val}${subHtml}</div>
   </div>`;
+}
+
+/* ─── 결과 박스 래퍼 헬퍼 ─── */
+function resultWrap(title, bodyHtml) {
+  return `<div class="result-header"><h3>${title}</h3></div><div class="result-body">${bodyHtml}</div>`;
 }
 
 /* ─── 초기값: 오늘 날짜 ─── */
