@@ -345,6 +345,16 @@
         </div>
         <p class="hint">기본값: 12월 31일 (12월 결산법인) — 다른 결산기인 경우 변경하세요</p>
       </div>
+      <div class="form-group">
+        <label class="form-label">결산기 정기총회일
+          <span class="note">정기주주총회 개최 월·일 (선택)</span>
+        </label>
+        <div class="row-2">
+          <input type="number" id="t4_agmMonth" min="1" max="12" placeholder="월 (1~12)" />
+          <input type="number" id="t4_agmDay"   min="1" max="31" placeholder="일 (1~31)" />
+        </div>
+        <p class="hint">입력 시 임기만료일을 정확한 연·월·일로 표시합니다</p>
+      </div>
       <button class="btn-calc" onclick="calcAuditor()">감사 임기 계산</button>
       <div class="result-box" id="res4"></div>
     </div>
@@ -664,20 +674,6 @@ function calcAge() {
   const dd = ref.getDate()  - birth.getDate();
   if (md < 0 || (md === 0 && dd < 0)) age--;
 
-  const totalDays = Math.round((ref - birth) / 86400000);
-
-  // 다음 생일
-  let nextBirth = new Date(ref.getFullYear(), birth.getMonth(), birth.getDate());
-  if (nextBirth <= ref) nextBirth = new Date(ref.getFullYear() + 1, birth.getMonth(), birth.getDate());
-  // 윤년 2/29생 처리
-  if (birth.getMonth() === 1 && birth.getDate() === 29) {
-    let ny = ref.getFullYear() + (new Date(ref.getFullYear(), 1, 29).getDate() === 29 && new Date(ref.getFullYear(), 1, 29) > ref ? 0 : 1);
-    while (new Date(ny, 1, 29).getDate() !== 29) ny++;
-    nextBirth = new Date(ny, 1, 29);
-  }
-  const daysUntil = Math.round((nextBirth - ref) / 86400000);
-  const isToday   = daysUntil === 0 || (nextBirth.getFullYear() === ref.getFullYear() && nextBirth.getMonth() === ref.getMonth() && nextBirth.getDate() === ref.getDate());
-
   // 성년 여부 (민법 제4조: 19세)
   const isMajor = age >= 19;
   // 다음 성년 도달일
@@ -692,12 +688,6 @@ function calcAge() {
   html += row('생년월일', fmt(birth));
   html += row('기준일', fmt(ref));
   html += row('만 나이', `${age}세`, '', true);
-  html += row('경과 일수', `${totalDays.toLocaleString()}일`);
-  if (daysUntil === 0) {
-    html += row('생일', '오늘이 생일입니다');
-  } else {
-    html += row('다음 생일까지', `${daysUntil}일 후 (${fmt(nextBirth)})`);
-  }
   html += row('성년 여부 (민법 제4조)', isMajor ? `성년 (만 ${age}세)` : `미성년 (만 ${age}세)`);
   if (!isMajor && majorDate) {
     html += row('성년 도달일', fmt(majorDate));
@@ -760,7 +750,6 @@ function calcBetween() {
   html += row('총 일수', `${totalDays.toLocaleString()}일`, '', true);
   html += row('개월·일 환산', `${months}개월 ${remDaysAfterMonths}일`);
   html += row('주 환산', `${weeks}주 ${remDays}일`);
-  if (months > 0) html += row('월 환산 (역법)', `${months}개월 이상`);
   if (years  > 0) html += row('연 환산 (역법)', `${years}년 이상`);
 
   html += `<div class="legal-box"><strong>적용 법규</strong>
@@ -862,7 +851,7 @@ function calcReverse() {
   </div>`;
 
   // 법적 근거
-  let legal = `<strong>적용 법규 (역산)</strong>`;
+  let legal = `<strong>계산방법 (역산)</strong>`;
   legal += `• 역산 기산일 불산입: 만료일(${fmt(expiry)})은 기간에 산입하지 않고 그 전날부터 역산<br>`;
   if (unit === 'week' || unit === 'month' || unit === 'year') {
     legal += `• 제160조①: 역법(曆法)에 의하여 계산<br>`;
@@ -893,9 +882,23 @@ function calcAuditor() {
   if (isNaN(fyMonth) || fyMonth < 1 || fyMonth > 12) return alert('결산 월을 1~12로 입력하세요.');
   if (isNaN(fyDay)   || fyDay   < 1 || fyDay   > 31) return alert('결산 일을 1~31로 입력하세요.');
 
-  // 유효하지 않은 날짜 확인 (비윤년 2023 기준)
-  const fyCheck = new Date(2023, fyMonth - 1, fyDay);
+  // 유효하지 않은 날짜 확인 (윤년 2000 기준 — 2월 29일 허용)
+  const fyCheck = new Date(2000, fyMonth - 1, fyDay);
   if (fyCheck.getMonth() !== fyMonth - 1) return alert('입력하신 결산일이 해당 월에 존재하지 않습니다.');
+
+  const agmMonthRaw = document.getElementById('t4_agmMonth').value;
+  const agmDayRaw   = document.getElementById('t4_agmDay').value;
+  const agmMonthIn  = agmMonthRaw !== '' ? parseInt(agmMonthRaw, 10) : NaN;
+  const agmDayIn    = agmDayRaw   !== '' ? parseInt(agmDayRaw,   10) : NaN;
+  const hasAgmDate  = !isNaN(agmMonthIn) && !isNaN(agmDayIn);
+
+  if (!isNaN(agmMonthIn) !== !isNaN(agmDayIn)) return alert('정기총회 월과 일을 모두 입력하거나 모두 비워두세요.');
+  if (hasAgmDate) {
+    if (agmMonthIn < 1 || agmMonthIn > 12) return alert('정기총회 월을 1~12로 입력하세요.');
+    if (agmDayIn   < 1 || agmDayIn   > 31) return alert('정기총회 일을 1~31로 입력하세요.');
+    const agmCheck = new Date(2000, agmMonthIn - 1, agmDayIn);
+    if (agmCheck.getMonth() !== agmMonthIn - 1) return alert('입력하신 정기총회일이 해당 월에 존재하지 않습니다.');
+  }
 
   // 취임 후 3년이 되는 날 (역년 가산, 민법 기간 아님)
   const apptY = apptDate.getFullYear();
@@ -921,50 +924,26 @@ function calcAuditor() {
     fyEndDate = getFyEnd(fyEndYear);
   }
 
-  // 정기총회 법정 개최기한 = 결산기일 + 3개월 (상법 제365조)
-  const agmRawM = fyEndDate.getMonth() + 3;
-  const agmY    = fyEndDate.getFullYear() + Math.floor(agmRawM / 12);
-  const agmMod  = agmRawM % 12;
-  const agmLast = new Date(agmY, agmMod + 1, 0).getDate();
-  const agmDeadline = new Date(agmY, agmMod, Math.min(fyEndDate.getDate(), agmLast));
-
-  // 정기총회 최조 개최가능일 (결산기일 다음날)
-  const earlyAGM = addDays(fyEndDate, 1);
-
-  // 3년 초과 여부 판정
-  let exceedBadge, exceedDetail;
-  if (agmDeadline < threeYearMark) {
-    exceedBadge  = `<span class="badge badge-blue">3년 미만</span>`;
-    exceedDetail = `정기총회 법정기한(${fmt(agmDeadline)})이 3년 기준일 이전이므로, 적법하게 개최하면 반드시 3년 이내에 임기가 종결됩니다.`;
-  } else if (earlyAGM >= threeYearMark) {
-    exceedBadge  = `<span class="badge badge-red">반드시 3년 초과</span>`;
-    exceedDetail = `정기총회 개최가능일(${fmt(earlyAGM)} 이후)이 모두 3년 기준일 이후이므로, 반드시 3년을 초과합니다.`;
-  } else {
-    exceedBadge  = `<span class="badge badge-ora">시기에 따라 상이</span>`;
-    exceedDetail = `정기총회를 ${fmt(threeYearMark)} 이전에 종결하면 3년 이내, 이후에 종결하면 3년 초과입니다.`;
+  // 정확한 정기총회일 계산 (입력된 경우)
+  let exactAgmDate = null;
+  if (hasAgmDate) {
+    let candidate = new Date(fyEndYear, agmMonthIn - 1, agmDayIn);
+    if (candidate <= fyEndDate) {
+      candidate = new Date(fyEndYear + 1, agmMonthIn - 1, agmDayIn);
+    }
+    exactAgmDate = candidate;
   }
 
   let html = `<h3>계산 결과</h3>`;
   html += row('감사선임일', fmt(apptDate));
-  html += row('사업연도결산기', `매년 ${fyMonth}월 ${fyDay}일`);
   html += `<div class="result-row">
-    <div class="r-label" style="font-size:1.15rem;color:#c0392b;font-weight:800">취임 후 3년 기준일</div>
+    <div class="r-label" style="font-size:1rem;color:#1a3a6b;font-weight:700">취임 후 3년 기준일</div>
     <div class="r-val big">${fmt(threeYearMark)}<div style="font-size:.75rem;color:#9ca3af;margin-top:2px">이 날 이전의 최종 결산기가 임기 결정</div></div>
   </div>`;
-  html += row('임기 결정 결산기', `${fyEndYear}년도 사업연도`);
-  html += row('결산기일', fmt(fyEndDate));
   html += `<div class="result-row">
     <div class="r-label" style="font-size:1.15rem;color:#c0392b;font-weight:800">임기만료일</div>
     <div class="r-val" style="font-size:1.15rem;color:#c0392b;font-weight:800">
-      ${fyEndYear}년도 결산기 정기총회 종결시
-      <div style="font-size:.76rem;color:#9ca3af;margin-top:3px;font-weight:400">정기총회 법정 개최기한: ${fmt(agmDeadline)} 이내</div>
-    </div>
-  </div>`;
-  html += `<div class="result-row">
-    <div class="r-label">3년 초과 여부</div>
-    <div class="r-val" style="text-align:right">
-      ${exceedBadge}
-      <div style="font-size:.76rem;color:#4a5568;margin-top:4px;text-align:right;line-height:1.5">${exceedDetail}</div>
+      ${exactAgmDate ? fmt(exactAgmDate) : `${fyEndYear}년도 결산기 정기총회 종결시`}
     </div>
   </div>`;
   html += `<div class="legal-box">
